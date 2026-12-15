@@ -18,6 +18,15 @@ module Distribuo
       assert_equal [152, 152], ImageSize.new(app.icon.download).size
     end
 
+    test 'a release is saved without uploading a build' do
+      app = Distribuo::App.create!(name: 'No upload', operating_system: 'android')
+      release = app.releases.create!(version: '1.0.0', build_number: '1', notes: 'First')
+
+      release.update!(notes: 'First, with a fix')
+
+      assert_equal 'First, with a fix', release.reload.notes
+    end
+
     test 'retrieves details from apk' do
       apk = Distribuo::PackageParser.parse('test/files/oms.apk')
 

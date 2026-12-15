@@ -10,7 +10,8 @@ module Distribuo
     acts_as_list scope: :app_id
     default_scope -> { order(position: :desc) }
 
-    after_save :set_release_details
+    # Read from a build when one is uploaded, saving a release without one (changing the notes) leaves it as it is
+    after_save :set_release_details, if: :build_uploaded?
 
     def download_url(controller, from_manifest: false)
       if app.operating_system == 'ios' && from_manifest == false
@@ -24,6 +25,10 @@ module Distribuo
     end
 
     private
+
+    def build_uploaded?
+      attachment_changes['build']&.attachable.respond_to?(:original_filename)
+    end
 
     def set_release_details
       build_upload = attachment_changes['build'].attachable
